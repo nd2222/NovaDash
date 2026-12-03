@@ -729,7 +729,7 @@ index a80db40..6870670 100644
          }
      }
 diff --git a/app/src/main/java/com/novadash/ui/player/PlaybackScreen.kt b/app/src/main/java/com/novadash/ui/player/PlaybackScreen.kt
-index 084c724..34d0a54 100644
+index 084c724..981c4c8 100644
 --- a/app/src/main/java/com/novadash/ui/player/PlaybackScreen.kt
 +++ b/app/src/main/java/com/novadash/ui/player/PlaybackScreen.kt
 @@ -189,7 +189,7 @@ fun PlaybackScreen(
@@ -797,7 +797,7 @@ index 084c724..34d0a54 100644
 -                title = { Text("Delete recording?") },
 -                text = { Text("This removes $what $where. This can't be undone.") },
 +                title = { Text("녹화 파일을 삭제할까요?") },
-+                text = { Text("$where $what이(가) 영구 삭제됩니다. 이 작업은 되돌릴 수 없습니다.") },
++                text = { Text("$where ${what}이(가) 영구 삭제됩니다. 이 작업은 되돌릴 수 없습니다.") },
                  confirmButton = {
                      TextButton(onClick = {
                          confirmDelete = false
