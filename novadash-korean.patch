@@ -1,0 +1,1182 @@
+diff --git a/app/src/main/java/com/novadash/car/CarMomentsScreen.kt b/app/src/main/java/com/novadash/car/CarMomentsScreen.kt
+index 8c72a54..9f3bfe2 100644
+--- a/app/src/main/java/com/novadash/car/CarMomentsScreen.kt
++++ b/app/src/main/java/com/novadash/car/CarMomentsScreen.kt
+@@ -32,7 +32,7 @@ class CarMomentsScreen(carContext: CarContext) : Screen(carContext) {
+ 
+     private fun saveMoment(tag: String) {
+         moments.add(System.currentTimeMillis(), tag, SavedMoment.SOURCE_ANDROID_AUTO)
+-        val label = if (tag.isBlank()) "Moment saved" else "Saved: $tag"
++        val label = if (tag.isBlank()) "모먼트 저장됨" else "저장됨: $tag"
+         CarToast.makeText(carContext, label, CarToast.LENGTH_SHORT).show()
+         invalidate()
+     }
+@@ -55,7 +55,7 @@ class CarMomentsScreen(carContext: CarContext) : Screen(carContext) {
+         }
+         list.addItem(
+             Row.Builder()
+-                .setTitle("Save without a tag")
++                .setTitle("태그 없이 저장")
+                 .setOnClickListener { saveMoment("") }
+                 .build(),
+         )
+@@ -78,7 +78,7 @@ class CarMomentsScreen(carContext: CarContext) : Screen(carContext) {
+ 
+         return ListTemplate.Builder()
+             .setSingleList(list.build())
+-            .setTitle("Save a moment")
++            .setTitle("모먼트 저장")
+             .setHeaderAction(Action.APP_ICON)
+             .setActionStrip(
+                 ActionStrip.Builder().addAction(savedMoments).addAction(manageTags).build(),
+diff --git a/app/src/main/java/com/novadash/car/CarSavedMomentsScreen.kt b/app/src/main/java/com/novadash/car/CarSavedMomentsScreen.kt
+index 79ae357..a28cbae 100644
+--- a/app/src/main/java/com/novadash/car/CarSavedMomentsScreen.kt
++++ b/app/src/main/java/com/novadash/car/CarSavedMomentsScreen.kt
+@@ -23,7 +23,7 @@ class CarSavedMomentsScreen(carContext: CarContext) : Screen(carContext) {
+         .fromApplication(carContext.applicationContext, MomentsEntryPoint::class.java)
+         .momentsRepository()
+ 
+-    private val timeFmt = SimpleDateFormat("EEE HH:mm", Locale.getDefault())
++    private val timeFmt = SimpleDateFormat("EEE HH:mm", Locale.KOREA)
+ 
+     override fun onGetTemplate(): Template {
+         val limit = carContext.getCarService(ConstraintManager::class.java)
+@@ -32,16 +32,16 @@ class CarSavedMomentsScreen(carContext: CarContext) : Screen(carContext) {
+ 
+         val list = ItemList.Builder()
+         if (recent.isEmpty()) {
+-            list.setNoItemsMessage("No saved moments yet.")
++            list.setNoItemsMessage("저장된 모먼트가 아직 없습니다.")
+         } else {
+             recent.forEach { m ->
+                 list.addItem(
+                     Row.Builder()
+                         .setTitle(timeFmt.format(m.epochMillis))
+-                        .addText(m.tag.ifBlank { "(no tag)" } + " · tap to remove")
++                        .addText(m.tag.ifBlank { "(태그 없음)" } + " · 눌러서 삭제")
+                         .setOnClickListener {
+                             moments.delete(m.id)
+-                            CarToast.makeText(carContext, "Removed", CarToast.LENGTH_SHORT).show()
++                            CarToast.makeText(carContext, "삭제됨", CarToast.LENGTH_SHORT).show()
+                             invalidate()
+                         }
+                         .build(),
+@@ -51,7 +51,7 @@ class CarSavedMomentsScreen(carContext: CarContext) : Screen(carContext) {
+ 
+         return ListTemplate.Builder()
+             .setSingleList(list.build())
+-            .setTitle("Saved moments")
++            .setTitle("저장된 모먼트")
+             .setHeaderAction(Action.BACK)
+             .build()
+     }
+diff --git a/app/src/main/java/com/novadash/car/CarTagManagerScreen.kt b/app/src/main/java/com/novadash/car/CarTagManagerScreen.kt
+index abe90b3..f370268 100644
+--- a/app/src/main/java/com/novadash/car/CarTagManagerScreen.kt
++++ b/app/src/main/java/com/novadash/car/CarTagManagerScreen.kt
+@@ -34,16 +34,16 @@ class CarTagManagerScreen(carContext: CarContext) : Screen(carContext) {
+ 
+         val list = ItemList.Builder()
+         if (tags.isEmpty()) {
+-            list.setNoItemsMessage("No tags — tap Add (parked).")
++            list.setNoItemsMessage("태그가 없습니다 — '추가'를 누르세요 (정차 중).")
+         } else {
+             tags.forEach { tag ->
+                 list.addItem(
+                     Row.Builder()
+                         .setTitle(tag)
+-                        .addText("Tap to remove")
++                        .addText("눌러서 삭제")
+                         .setOnClickListener {
+                             tagPresets.remove(tag)
+-                            CarToast.makeText(carContext, "Removed: $tag", CarToast.LENGTH_SHORT).show()
++                            CarToast.makeText(carContext, "삭제됨: $tag", CarToast.LENGTH_SHORT).show()
+                             invalidate()
+                         }
+                         .build(),
+@@ -52,7 +52,7 @@ class CarTagManagerScreen(carContext: CarContext) : Screen(carContext) {
+         }
+ 
+         val addAction = Action.Builder()
+-            .setTitle("Add")
++            .setTitle("추가")
+             .setOnClickListener { screenManager.push(CarTagInputScreen(carContext)) }
+             .build()
+         // Icon-only: an ActionStrip allows only one action with a custom title (that's "Add").
+@@ -63,14 +63,14 @@ class CarTagManagerScreen(carContext: CarContext) : Screen(carContext) {
+             )
+             .setOnClickListener {
+                 tagPresets.resetToDefaults()
+-                CarToast.makeText(carContext, "Tags reset", CarToast.LENGTH_SHORT).show()
++                CarToast.makeText(carContext, "태그 초기화됨", CarToast.LENGTH_SHORT).show()
+                 invalidate()
+             }
+             .build()
+ 
+         return ListTemplate.Builder()
+             .setSingleList(list.build())
+-            .setTitle("Manage tags")
++            .setTitle("태그 관리")
+             .setHeaderAction(Action.BACK)
+             .setActionStrip(ActionStrip.Builder().addAction(addAction).addAction(resetAction).build())
+             .build()
+@@ -95,13 +95,13 @@ class CarTagInputScreen(carContext: CarContext) : Screen(carContext) {
+                 val t = searchText.trim()
+                 if (t.isNotEmpty()) {
+                     tagPresets.add(t)
+-                    CarToast.makeText(carContext, "Added: $t", CarToast.LENGTH_SHORT).show()
++                    CarToast.makeText(carContext, "추가됨: $t", CarToast.LENGTH_SHORT).show()
+                 }
+                 screenManager.pop()
+             }
+         })
+             .setHeaderAction(Action.BACK)
+-            .setSearchHint("New tag")
++            .setSearchHint("새 태그")
+             .setShowKeyboardByDefault(true)
+             .build()
+ }
+diff --git a/app/src/main/java/com/novadash/data/CameraRepository.kt b/app/src/main/java/com/novadash/data/CameraRepository.kt
+index 634babf..710417e 100644
+--- a/app/src/main/java/com/novadash/data/CameraRepository.kt
++++ b/app/src/main/java/com/novadash/data/CameraRepository.kt
+@@ -75,11 +75,11 @@ class CameraRepository @Inject constructor(
+             is NovaResult.Ok -> Unit // reachable
+             is NovaResult.Err -> {
+                 val hint = if (!bound) {
+-                    " — the phone isn't bound to the dashcam Wi-Fi. Make sure you're on the " +
+-                        "camera's AP (not mobile data)."
++                    " — 휴대폰이 블랙박스 Wi-Fi에 연결되지 않았습니다. 모바일 데이터가 아닌 " +
++                        "카메라 Wi-Fi(AP)에 연결되어 있는지 확인하세요."
+                 } else ""
+                 _connection.value = CameraConnection.Error(
+-                    "Can't reach camera at ${NovaClient.CAMERA_HOST}: ${r.message}$hint",
++                    "카메라(${NovaClient.CAMERA_HOST})에 연결할 수 없습니다: ${r.message}$hint",
+                 )
+                 return
+             }
+@@ -138,7 +138,7 @@ class CameraRepository @Inject constructor(
+      * here and wedges the HTTP server, so it's deliberately not used.
+      */
+     suspend fun takePhoto(): String? {
+-        if (!_recording.value) return "Start recording first — this camera only takes photos while recording."
++        if (!_recording.value) return "먼저 녹화를 시작하세요 — 이 카메라는 녹화 중에만 사진을 촬영할 수 있습니다."
+         return when (val r = client.command(NovaCommands.MOVIE_SNAPSHOT)) {
+             is NovaResult.Ok -> null
+             is NovaResult.Err -> r.message
+diff --git a/app/src/main/java/com/novadash/data/FileRepository.kt b/app/src/main/java/com/novadash/data/FileRepository.kt
+index 7f76143..4c9488e 100644
+--- a/app/src/main/java/com/novadash/data/FileRepository.kt
++++ b/app/src/main/java/com/novadash/data/FileRepository.kt
+@@ -143,7 +143,7 @@ class FileRepository @Inject constructor(
+             onSuccess = { setState(file.cameraPath, DownloadState.Done(it)) },
+             onFailure = { e ->
+                 if (e is kotlinx.coroutines.CancellationException) clearState(file.cameraPath)
+-                else setState(file.cameraPath, DownloadState.Failed(e.message ?: "Download failed"))
++                else setState(file.cameraPath, DownloadState.Failed(e.message ?: "다운로드 실패"))
+             },
+         )
+     }
+@@ -291,9 +291,9 @@ class FileRepository @Inject constructor(
+     fun deleteLocal(uriString: String): String? = try {
+         val rows = context.contentResolver.delete(Uri.parse(uriString), null, null)
+         _downloads.update { states -> states.filterValues { (it as? DownloadState.Done)?.uri != uriString } }
+-        if (rows > 0) null else "File not found on phone"
++        if (rows > 0) null else "휴대폰에서 파일을 찾을 수 없습니다"
+     } catch (e: Exception) {
+-        e.message ?: "Couldn't delete file"
++        e.message ?: "파일을 삭제할 수 없습니다"
+     }
+ 
+     private fun setState(path: String, state: DownloadState) {
+diff --git a/app/src/main/java/com/novadash/data/MediaFile.kt b/app/src/main/java/com/novadash/data/MediaFile.kt
+index e5ef752..f3d1f10 100644
+--- a/app/src/main/java/com/novadash/data/MediaFile.kt
++++ b/app/src/main/java/com/novadash/data/MediaFile.kt
+@@ -23,7 +23,7 @@ data class MediaFile(
+ 
+     /** Day portion of the timestamp for section grouping, e.g. "2026/07/04". */
+     val day: String
+-        get() = time?.substringBefore(' ')?.takeIf { it.isNotBlank() } ?: "Unknown date"
++        get() = time?.substringBefore(' ')?.takeIf { it.isNotBlank() } ?: "알 수 없는 날짜"
+ 
+     /** Recording start time (device local TZ) parsed from the name's yyyyMMddHHmmss prefix,
+      *  for matching against saved moments; 0 if unparseable. */
+diff --git a/app/src/main/java/com/novadash/data/SettingsRepository.kt b/app/src/main/java/com/novadash/data/SettingsRepository.kt
+index d40442b..316b0ea 100644
+--- a/app/src/main/java/com/novadash/data/SettingsRepository.kt
++++ b/app/src/main/java/com/novadash/data/SettingsRepository.kt
+@@ -25,11 +25,11 @@ data class RecordingSettings(
+ ) {
+     companion object {
+         // Value->label maps confirmed against the stock app's traffic on this camera.
+-        val GSENSOR_LEVELS = listOf(0 to "Off", 1 to "High", 2 to "Middle", 3 to "Low")
+-        val VOLUME_LEVELS = listOf(0 to "Off", 1 to "Low", 2 to "Medium", 3 to "High")
++        val GSENSOR_LEVELS = listOf(0 to "꺼짐", 1 to "높음", 2 to "중간", 3 to "낮음")
++        val VOLUME_LEVELS = listOf(0 to "꺼짐", 1 to "낮음", 2 to "중간", 3 to "높음")
+         // cmd 2003 is an INDEX into [1,3,5] min (not literal minutes): 0=1min, 1=3min, 2=5min.
+         // Matches the stock app's `settings_loop_recording_text` array and the camera's dump.
+-        val LOOP_INTERVALS = listOf(0 to "1 min", 1 to "3 min", 2 to "5 min")
++        val LOOP_INTERVALS = listOf(0 to "1분", 1 to "3분", 2 to "5분")
+         val FREQUENCIES = listOf(0 to "50 Hz", 1 to "60 Hz")
+     }
+ }
+diff --git a/app/src/main/java/com/novadash/data/TagPresetsRepository.kt b/app/src/main/java/com/novadash/data/TagPresetsRepository.kt
+index 1e7b87c..88abd1d 100644
+--- a/app/src/main/java/com/novadash/data/TagPresetsRepository.kt
++++ b/app/src/main/java/com/novadash/data/TagPresetsRepository.kt
+@@ -54,7 +54,7 @@ class TagPresetsRepository @Inject constructor(
+     }
+ 
+     companion object {
+-        val DEFAULTS = listOf("Accident", "Near-miss", "Police", "Retard", "Noway", "Okthen")
++        val DEFAULTS = listOf("사고", "위험상황", "경찰", "난폭운전", "황당상황", "신호위반")
+         private const val KEY = "tags"
+     }
+ }
+diff --git a/app/src/main/java/com/novadash/net/NovaClient.kt b/app/src/main/java/com/novadash/net/NovaClient.kt
+index 7b3acfe..e7f6d77 100644
+--- a/app/src/main/java/com/novadash/net/NovaClient.kt
++++ b/app/src/main/java/com/novadash/net/NovaClient.kt
+@@ -83,7 +83,7 @@ class NovaClient @Inject constructor(
+         command(NovaCommands.PING) is NovaResult.Ok
+ 
+     private fun transportMessage(e: Throwable): String =
+-        e.message?.takeIf { it.isNotBlank() } ?: "Cannot reach camera at $CAMERA_HOST"
++        e.message?.takeIf { it.isNotBlank() } ?: "카메라($CAMERA_HOST)에 연결할 수 없습니다"
+ 
+     companion object {
+         const val CAMERA_HOST = "192.168.1.254"
+diff --git a/app/src/main/java/com/novadash/net/NovaStatus.kt b/app/src/main/java/com/novadash/net/NovaStatus.kt
+index f45248b..91372e2 100644
+--- a/app/src/main/java/com/novadash/net/NovaStatus.kt
++++ b/app/src/main/java/com/novadash/net/NovaStatus.kt
+@@ -43,26 +43,26 @@ object NovaStatus {
+ 
+     /** Human-readable message for a status code; falls back to the raw number. */
+     fun message(code: Int): String = when (code) {
+-        OK -> "OK"
+-        RECORD_STARTED -> "Recording started"
+-        RECORD_STOPPED -> "Recording stopped"
+-        DISCONNECT -> "Camera disconnected"
+-        MIC_ON -> "Microphone on"
+-        MIC_OFF -> "Microphone off"
+-        POWER_OFF -> "Camera powering off"
+-        CARD_INSERT -> "SD card inserted"
+-        CARD_REMOVE -> "SD card removed"
+-        NOFILE -> "File not found"
+-        FILE_LOCKED -> "File is locked"
+-        FILE_ERROR -> "File error"
+-        DELETE_FAILED -> "Delete failed"
+-        MOVIE_FULL, FOLDER_FULL, STORAGE_FULL -> "Storage full"
+-        MOVIE_WR_ERROR -> "Write error"
+-        MOVIE_SLOW -> "SD card too slow"
+-        BATTERY_LOW -> "Battery low"
+-        PAR_ERR -> "Invalid parameter"
+-        CMD_NOTFOUND -> "Command not supported"
+-        CMD_SOCKET_TIMEOUT, CMD_CONNECT_TIMEOUT -> "Camera timed out"
+-        else -> "Camera error ($code)"
++        OK -> "정상"
++        RECORD_STARTED -> "녹화 시작됨"
++        RECORD_STOPPED -> "녹화 중지됨"
++        DISCONNECT -> "카메라 연결 해제됨"
++        MIC_ON -> "마이크 켜짐"
++        MIC_OFF -> "마이크 꺼짐"
++        POWER_OFF -> "카메라 전원 꺼지는 중"
++        CARD_INSERT -> "SD 카드 삽입됨"
++        CARD_REMOVE -> "SD 카드 제거됨"
++        NOFILE -> "파일을 찾을 수 없음"
++        FILE_LOCKED -> "잠긴 파일입니다"
++        FILE_ERROR -> "파일 오류"
++        DELETE_FAILED -> "삭제 실패"
++        MOVIE_FULL, FOLDER_FULL, STORAGE_FULL -> "저장공간 부족"
++        MOVIE_WR_ERROR -> "쓰기 오류"
++        MOVIE_SLOW -> "SD 카드 속도가 너무 느림"
++        BATTERY_LOW -> "배터리 부족"
++        PAR_ERR -> "잘못된 매개변수"
++        CMD_NOTFOUND -> "지원하지 않는 명령"
++        CMD_SOCKET_TIMEOUT, CMD_CONNECT_TIMEOUT -> "카메라 응답 시간 초과"
++        else -> "카메라 오류 ($code)"
+     }
+ }
+diff --git a/app/src/main/java/com/novadash/ui/connect/ConnectScreen.kt b/app/src/main/java/com/novadash/ui/connect/ConnectScreen.kt
+index cd0eb7b..b7f8daf 100644
+--- a/app/src/main/java/com/novadash/ui/connect/ConnectScreen.kt
++++ b/app/src/main/java/com/novadash/ui/connect/ConnectScreen.kt
+@@ -47,7 +47,7 @@ fun ConnectScreen(
+             style = MaterialTheme.typography.headlineMedium,
+         )
+         Text(
+-            text = "Connect to your dashcam's Wi-Fi, then tap Connect.",
++            text = "블랙박스 Wi-Fi에 연결한 뒤 '연결'을 누르세요.",
+             style = MaterialTheme.typography.bodyMedium,
+             textAlign = TextAlign.Center,
+             modifier = Modifier.padding(top = 8.dp, bottom = 32.dp),
+@@ -55,32 +55,32 @@ fun ConnectScreen(
+ 
+         when (val s = state) {
+             is CameraConnection.Disconnected -> {
+-                Button(onClick = viewModel::connect) { Text("Connect") }
++                Button(onClick = viewModel::connect) { Text("연결") }
+                 OutlinedButton(
+                     onClick = { viewModel.goOffline(); onConnected() },
+                     modifier = Modifier.padding(top = 8.dp),
+-                ) { Text("View downloaded (offline)") }
++                ) { Text("다운로드한 파일 보기 (오프라인)") }
+             }
+ 
+             is CameraConnection.Connecting -> {
+                 CircularProgressIndicator(modifier = Modifier.size(36.dp))
+-                Text("Contacting camera…", modifier = Modifier.padding(top = 16.dp))
++                Text("카메라에 연결하는 중…", modifier = Modifier.padding(top = 16.dp))
+             }
+ 
+             is CameraConnection.Connected -> {
+                 Text(
+-                    text = "Connected" + (s.firmware?.let { "\nFirmware: $it" } ?: ""),
++                    text = "연결됨" + (s.firmware?.let { "\n펌웨어: $it" } ?: ""),
+                     textAlign = TextAlign.Center,
+                     color = MaterialTheme.colorScheme.primary,
+                 )
+                 Button(
+                     onClick = onConnected,
+                     modifier = Modifier.padding(top = 24.dp),
+-                ) { Text("Continue") }
++                ) { Text("계속하기") }
+                 OutlinedButton(
+                     onClick = viewModel::disconnect,
+                     modifier = Modifier.padding(top = 8.dp),
+-                ) { Text("Disconnect") }
++                ) { Text("연결 해제") }
+             }
+ 
+             is CameraConnection.Error -> {
+@@ -92,11 +92,11 @@ fun ConnectScreen(
+                 Button(
+                     onClick = viewModel::connect,
+                     modifier = Modifier.padding(top = 24.dp),
+-                ) { Text("Retry") }
++                ) { Text("다시 시도") }
+                 OutlinedButton(
+                     onClick = { viewModel.goOffline(); onConnected() },
+                     modifier = Modifier.padding(top = 8.dp),
+-                ) { Text("View downloaded (offline)") }
++                ) { Text("다운로드한 파일 보기 (오프라인)") }
+             }
+         }
+     }
+diff --git a/app/src/main/java/com/novadash/ui/files/FilesScreen.kt b/app/src/main/java/com/novadash/ui/files/FilesScreen.kt
+index f7cb948..7022968 100644
+--- a/app/src/main/java/com/novadash/ui/files/FilesScreen.kt
++++ b/app/src/main/java/com/novadash/ui/files/FilesScreen.kt
+@@ -120,12 +120,22 @@ fun FilesScreen(
+                         FilterChip(
+                             selected = state.filter == f,
+                             onClick = { viewModel.setFilter(f) },
+-                            label = { Text(f.name.lowercase().replaceFirstChar { it.uppercase() }) },
++                            label = {
++                                Text(
++                                    when (f) {
++                                        FileFilter.ALL -> "전체"
++                                        FileFilter.VIDEO -> "영상"
++                                        FileFilter.PHOTO -> "사진"
++                                        FileFilter.EVENT -> "이벤트"
++                                        FileFilter.MARKED -> "마커"
++                                    },
++                                )
++                            },
+                         )
+                     }
+                 }
+                 IconButton(onClick = viewModel::refresh) {
+-                    Icon(Icons.Filled.Refresh, contentDescription = "Refresh")
++                    Icon(Icons.Filled.Refresh, contentDescription = "새로고침")
+                 }
+             }
+         }
+@@ -144,7 +154,7 @@ fun FilesScreen(
+                     color = MaterialTheme.colorScheme.error,
+                     modifier = Modifier.align(Alignment.Center).padding(24.dp),
+                 )
+-                state.visibleGroups.isEmpty() -> Text("No files", Modifier.align(Alignment.Center))
++                state.visibleGroups.isEmpty() -> Text("파일이 없습니다", Modifier.align(Alignment.Center))
+                 else -> LazyVerticalGrid(
+                     state = gridState,
+                     columns = GridCells.Adaptive(minSize = 150.dp),
+@@ -186,17 +196,17 @@ fun FilesScreen(
+     confirmDelete?.let { targets ->
+         AlertDialog(
+             onDismissRequest = { confirmDelete = null },
+-            title = { Text("Delete ${targets.size} recording(s)?") },
+-            text = { Text("This permanently removes them (front and rear) from the SD card.") },
++            title = { Text("녹화 파일 ${targets.size}개를 삭제할까요?") },
++            text = { Text("SD 카드에서 영구적으로 삭제됩니다(전방 및 후방 포함).") },
+             confirmButton = {
+                 TextButton(onClick = {
+                     if (state.selectionMode) viewModel.deleteSelected()
+                     else targets.firstOrNull()?.let(viewModel::delete)
+                     confirmDelete = null
+-                }) { Text("Delete") }
++                }) { Text("삭제") }
+             },
+             dismissButton = {
+-                TextButton(onClick = { confirmDelete = null }) { Text("Cancel") }
++                TextButton(onClick = { confirmDelete = null }) { Text("취소") }
+             },
+         )
+     }
+@@ -225,8 +235,8 @@ private fun DownloadsBar(
+                 val label = when (state) {
+                     is DownloadState.InProgress ->
+                         "${(state.fraction * 100).toInt()}%  ·  ${formatSpeed(state.bytesPerSec)}  ·  " +
+-                            "${formatSize(state.totalBytes - state.downloadedBytes)} left"
+-                    DownloadState.Queued -> "Queued"
++                            "${formatSize(state.totalBytes - state.downloadedBytes)} 남음"
++                    DownloadState.Queued -> "대기 중"
+                     else -> ""
+                 }
+                 Column(modifier = Modifier.weight(1f)) {
+@@ -234,7 +244,7 @@ private fun DownloadsBar(
+                     Text(label, style = MaterialTheme.typography.labelSmall)
+                 }
+                 IconButton(onClick = { onCancel(path) }) {
+-                    Icon(Icons.Filled.Close, contentDescription = "Cancel download")
++                    Icon(Icons.Filled.Close, contentDescription = "다운로드 취소")
+                 }
+             }
+         }
+@@ -263,34 +273,34 @@ private fun SelectionBar(
+ ) {
+     var menuOpen by remember { mutableStateOf(false) }
+     TopAppBar(
+-        title = { Text("$count selected") },
++        title = { Text("${count}개 선택됨") },
+         navigationIcon = {
+-            IconButton(onClick = onClear) { Icon(Icons.Filled.Close, "Clear selection") }
++            IconButton(onClick = onClear) { Icon(Icons.Filled.Close, "선택 해제") }
+         },
+         actions = {
+             Box {
+                 IconButton(onClick = { menuOpen = true }) {
+-                    Icon(Icons.Filled.Download, "Download selected")
++                    Icon(Icons.Filled.Download, "선택 항목 다운로드")
+                 }
+                 androidx.compose.material3.DropdownMenu(
+                     expanded = menuOpen,
+                     onDismissRequest = { menuOpen = false },
+                 ) {
+                     androidx.compose.material3.DropdownMenuItem(
+-                        text = { Text("Front only") },
++                        text = { Text("전방만") },
+                         onClick = { onDownload(CameraChoice.FRONT); menuOpen = false },
+                     )
+                     androidx.compose.material3.DropdownMenuItem(
+-                        text = { Text("Rear only") },
++                        text = { Text("후방만") },
+                         onClick = { onDownload(CameraChoice.REAR); menuOpen = false },
+                     )
+                     androidx.compose.material3.DropdownMenuItem(
+-                        text = { Text("Both") },
++                        text = { Text("둘 다") },
+                         onClick = { onDownload(CameraChoice.BOTH); menuOpen = false },
+                     )
+                 }
+             }
+-            IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, "Delete selected") }
++            IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, "선택 항목 삭제") }
+         },
+     )
+ }
+@@ -330,14 +340,14 @@ private fun GroupCard(
+             if (!selectionMode) {
+                 Icon(
+                     if (group.primary.isVideo) Icons.Filled.PlayCircle else Icons.Filled.Photo,
+-                    contentDescription = if (group.primary.isVideo) "Play" else "Photo",
++                    contentDescription = if (group.primary.isVideo) "재생" else "사진",
+                     tint = Color.White,
+                     modifier = Modifier.align(Alignment.Center).size(40.dp),
+                 )
+             }
+             if (group.isEvent) {
+                 Icon(
+-                    Icons.Filled.Lock, "Event/locked",
++                    Icons.Filled.Lock, "이벤트/잠금",
+                     tint = Color.Red,
+                     modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(18.dp),
+                 )
+@@ -348,16 +358,16 @@ private fun GroupCard(
+                     verticalAlignment = Alignment.CenterVertically,
+                 ) {
+                     Icon(
+-                        Icons.Filled.Videocam, "Has rear camera",
++                        Icons.Filled.Videocam, "후방 카메라 포함",
+                         tint = Color.White, modifier = Modifier.size(14.dp),
+                     )
+-                    Text("F+R", color = Color.White, style = MaterialTheme.typography.labelSmall)
++                    Text("전+후", color = Color.White, style = MaterialTheme.typography.labelSmall)
+                 }
+             }
+             if (selectionMode) {
+                 Icon(
+                     Icons.Filled.CheckCircle,
+-                    contentDescription = if (selected) "Selected" else "Not selected",
++                    contentDescription = if (selected) "선택됨" else "선택 안 됨",
+                     tint = if (selected) MaterialTheme.colorScheme.primary else Color.White,
+                     modifier = Modifier.align(Alignment.TopStart).padding(4.dp).size(22.dp),
+                 )
+@@ -374,7 +384,7 @@ private fun GroupCard(
+             if (showActions) when (download) {
+                 is DownloadState.Queued ->
+                     IconButton(onClick = onCancel, modifier = Modifier.size(28.dp)) {
+-                        Icon(Icons.Filled.Close, "Cancel (queued)", modifier = Modifier.size(18.dp))
++                        Icon(Icons.Filled.Close, "대기 취소", modifier = Modifier.size(18.dp))
+                     }
+                 is DownloadState.InProgress ->
+                     // Tap the ring to cancel the in-flight download.
+@@ -385,7 +395,7 @@ private fun GroupCard(
+                     Text("✓", color = MaterialTheme.colorScheme.primary)
+                 else ->
+                     IconButton(onClick = onDownload, modifier = Modifier.size(28.dp)) {
+-                        Icon(Icons.Filled.Download, "Download", modifier = Modifier.size(18.dp))
++                        Icon(Icons.Filled.Download, "다운로드", modifier = Modifier.size(18.dp))
+                     }
+             }
+         }
+diff --git a/app/src/main/java/com/novadash/ui/home/HomeScreen.kt b/app/src/main/java/com/novadash/ui/home/HomeScreen.kt
+index ebc84d0..3475eed 100644
+--- a/app/src/main/java/com/novadash/ui/home/HomeScreen.kt
++++ b/app/src/main/java/com/novadash/ui/home/HomeScreen.kt
+@@ -35,10 +35,10 @@ import com.novadash.ui.moments.MomentsScreen
+ import com.novadash.ui.settings.SettingsScreen
+ 
+ private enum class HubTab(val label: String, val icon: ImageVector) {
+-    LIVE("Live", Icons.Filled.Videocam),
+-    FILES("Files", Icons.Filled.VideoLibrary),
+-    MOMENTS("Moments", Icons.Filled.Flag),
+-    SETTINGS("Settings", Icons.Filled.Settings),
++    LIVE("실시간", Icons.Filled.Videocam),
++    FILES("파일", Icons.Filled.VideoLibrary),
++    MOMENTS("모먼트", Icons.Filled.Flag),
++    SETTINGS("설정", Icons.Filled.Settings),
+ }
+ 
+ /** Main hub shown once the camera is connected: bottom-nav across the four feature areas. */
+@@ -87,7 +87,7 @@ fun HomeScreen(viewModel: HomeViewModel = androidx.hilt.navigation.compose.hiltV
+         ) { padding ->
+             Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+                 when (tab) {
+-                    HubTab.LIVE -> if (offline) ComingSoon("Connect to camera for live view") else LiveScreen()
++                    HubTab.LIVE -> if (offline) ComingSoon("실시간 보기를 사용하려면 카메라에 연결하세요.") else LiveScreen()
+                     HubTab.FILES -> FilesScreen(
+                         onPlay = { list, idx -> playing = list to idx },
+                         scrollToKey = pendingScrollKey,
+diff --git a/app/src/main/java/com/novadash/ui/live/LiveScreen.kt b/app/src/main/java/com/novadash/ui/live/LiveScreen.kt
+index 7ca73a5..a1b5248 100644
+--- a/app/src/main/java/com/novadash/ui/live/LiveScreen.kt
++++ b/app/src/main/java/com/novadash/ui/live/LiveScreen.kt
+@@ -116,7 +116,7 @@ fun LiveScreen(viewModel: LiveViewModel = hiltViewModel()) {
+             verticalAlignment = Alignment.CenterVertically,
+         ) {
+             IconButton(onClick = viewModel::switchLens) {
+-                Icon(Icons.Filled.Cameraswitch, contentDescription = "Switch camera")
++                Icon(Icons.Filled.Cameraswitch, contentDescription = "카메라 전환")
+             }
+ 
+             FilledIconButton(
+@@ -127,14 +127,14 @@ fun LiveScreen(viewModel: LiveViewModel = hiltViewModel()) {
+             ) {
+                 Icon(
+                     imageVector = if (recording) Icons.Filled.Stop else Icons.Filled.FiberManualRecord,
+-                    contentDescription = if (recording) "Stop recording" else "Start recording",
++                    contentDescription = if (recording) "녹화 중지" else "녹화 시작",
+                 )
+             }
+             // Snapshot (cmd 2017) is designed to run during recording + preview, so no stream
+             // juggling. Always tappable so tapping while stopped shows the "start recording
+             // first" hint.
+             IconButton(onClick = { scope.launch { viewModel.capturePhoto() } }) {
+-                Icon(Icons.Filled.CameraAlt, contentDescription = "Take photo")
++                Icon(Icons.Filled.CameraAlt, contentDescription = "사진 촬영")
+             }
+         }
+ 
+diff --git a/app/src/main/java/com/novadash/ui/live/LiveViewModel.kt b/app/src/main/java/com/novadash/ui/live/LiveViewModel.kt
+index 061448e..b2383af 100644
+--- a/app/src/main/java/com/novadash/ui/live/LiveViewModel.kt
++++ b/app/src/main/java/com/novadash/ui/live/LiveViewModel.kt
+@@ -38,7 +38,7 @@ class LiveViewModel @Inject constructor(
+     /** Suspends through the capture so the caller can stop/reload the RTSP player around it
+      *  (this firmware crashes if a photo is taken while liveview is streaming). */
+     suspend fun capturePhoto() {
+-        _message.value = repository.takePhoto() ?: "Photo captured"
++        _message.value = repository.takePhoto() ?: "사진이 촬영되었습니다"
+     }
+ 
+     fun consumeMessage() {
+diff --git a/app/src/main/java/com/novadash/ui/moments/MomentsScreen.kt b/app/src/main/java/com/novadash/ui/moments/MomentsScreen.kt
+index a80db40..6870670 100644
+--- a/app/src/main/java/com/novadash/ui/moments/MomentsScreen.kt
++++ b/app/src/main/java/com/novadash/ui/moments/MomentsScreen.kt
+@@ -42,7 +42,7 @@ import com.novadash.data.SavedMoment
+ import java.text.SimpleDateFormat
+ import java.util.Locale
+ 
+-private val TIME_FMT = SimpleDateFormat("EEE d MMM, HH:mm:ss", Locale.getDefault())
++private val TIME_FMT = SimpleDateFormat("M월 d일 (EEE) HH:mm:ss", Locale.KOREA)
+ 
+ @Composable
+ fun MomentsScreen(
+@@ -57,20 +57,20 @@ fun MomentsScreen(
+     Column(modifier = Modifier.fillMaxSize().padding(12.dp)) {
+         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+             Button(onClick = viewModel::saveNow, modifier = Modifier.weight(1f)) {
+-                Text("Save moment now")
++                Text("지금 모먼트 저장")
+             }
+             IconButton(onClick = viewModel::loadGroups) {
+-                Icon(Icons.Filled.Refresh, contentDescription = "Refresh clips")
++                Icon(Icons.Filled.Refresh, contentDescription = "클립 새로고침")
+             }
+         }
+         Text(
+-            "Saved moments are matched to your recorded clips by time. Tap one to jump to its " +
+-                "clip or download footage around it.",
++            "저장된 모먼트는 시간을 기준으로 녹화 클립과 매칭됩니다. 항목을 눌러 해당 클립으로 " +
++                "이동하거나 전후 영상을 다운로드하세요.",
+             style = MaterialTheme.typography.bodySmall,
+             modifier = Modifier.padding(vertical = 8.dp),
+         )
+         if (moments.isEmpty()) {
+-            Text("No saved moments yet.", modifier = Modifier.padding(top = 24.dp))
++            Text("저장된 모먼트가 아직 없습니다.", modifier = Modifier.padding(top = 24.dp))
+             return@Column
+         }
+         // Recompute matches whenever the clip list changes.
+@@ -79,7 +79,7 @@ fun MomentsScreen(
+                 val match = remember(m, groups) { viewModel.matchingGroup(m) }
+                 MomentCard(
+                     moment = m,
+-                    matchLabel = match?.primary?.name ?: "no clip (may be overwritten)",
++                    matchLabel = match?.primary?.name ?: "일치하는 클립 없음 (덮어쓰기 되었을 수 있음)",
+                     canJump = match != null,
+                     canDownload = !viewModel.offline,
+                     onJump = { match?.let { onJumpToClip(it.key) } },
+@@ -122,7 +122,7 @@ private fun MomentCard(
+             Column(modifier = Modifier.weight(1f).clickable(onClick = onEditTag)) {
+                 Text(TIME_FMT.format(moment.epochMillis), style = MaterialTheme.typography.bodyMedium)
+                 Text(
+-                    moment.tag.ifBlank { "Tap to add tag" },
++                    moment.tag.ifBlank { "눌러서 태그 추가" },
+                     style = MaterialTheme.typography.labelMedium,
+                     color = if (moment.tag.isBlank()) MaterialTheme.colorScheme.outline
+                     else MaterialTheme.colorScheme.primary,
+@@ -137,13 +137,13 @@ private fun MomentCard(
+                 Text(matchLabel, style = MaterialTheme.typography.labelSmall)
+             }
+             if (canJump) IconButton(onClick = onJump) {
+-                Icon(Icons.Filled.PlayCircle, contentDescription = "Jump to clip")
++                Icon(Icons.Filled.PlayCircle, contentDescription = "클립으로 이동")
+             }
+             if (canDownload) IconButton(onClick = onDownload) {
+-                Icon(Icons.Filled.Download, contentDescription = "Download around moment")
++                Icon(Icons.Filled.Download, contentDescription = "모먼트 전후 다운로드")
+             }
+             IconButton(onClick = onDelete) {
+-                Icon(Icons.Filled.Delete, contentDescription = "Delete moment")
++                Icon(Icons.Filled.Delete, contentDescription = "모먼트 삭제")
+             }
+         }
+     }
+@@ -154,12 +154,12 @@ private fun TagDialog(initial: String, onDismiss: () -> Unit, onSave: (String) -
+     var text by remember { mutableStateOf(initial) }
+     AlertDialog(
+         onDismissRequest = onDismiss,
+-        title = { Text("Tag") },
++        title = { Text("태그") },
+         text = {
+             OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true)
+         },
+-        confirmButton = { TextButton(onClick = { onSave(text) }) { Text("Save") } },
+-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
++        confirmButton = { TextButton(onClick = { onSave(text) }) { Text("저장") } },
++        dismissButton = { TextButton(onClick = onDismiss) { Text("취소") } },
+     )
+ }
+ 
+@@ -177,16 +177,16 @@ private fun DownloadWindowSheet(
+ 
+     ModalBottomSheet(onDismissRequest = onDismiss) {
+         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+-            Text("Download around ${TIME_FMT.format(moment.epochMillis)}", style = MaterialTheme.typography.titleMedium)
+-            Text("Minutes before: ${back.toInt()}")
++            Text("${TIME_FMT.format(moment.epochMillis)} 전후 다운로드", style = MaterialTheme.typography.titleMedium)
++            Text("이전 시간: ${back.toInt()}분")
+             Slider(value = back, onValueChange = { back = it }, valueRange = 0f..5f, steps = 4)
+-            Text("Minutes after: ${fwd.toInt()}")
++            Text("이후 시간: ${fwd.toInt()}분")
+             Slider(value = fwd, onValueChange = { fwd = it }, valueRange = 0f..5f, steps = 4)
+-            Text("%d recording(s) · ~%.0f MB".format(inWindow.size, totalMb))
++            Text("녹화 파일 %d개 · 약 %.0f MB".format(inWindow.size, totalMb))
+             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+-                OutlinedButton(onClick = { viewModel.download(inWindow, CameraChoice.FRONT); onDismiss() }) { Text("Front") }
+-                OutlinedButton(onClick = { viewModel.download(inWindow, CameraChoice.REAR); onDismiss() }) { Text("Rear") }
+-                Button(onClick = { viewModel.download(inWindow, CameraChoice.BOTH); onDismiss() }) { Text("Both") }
++                OutlinedButton(onClick = { viewModel.download(inWindow, CameraChoice.FRONT); onDismiss() }) { Text("전방") }
++                OutlinedButton(onClick = { viewModel.download(inWindow, CameraChoice.REAR); onDismiss() }) { Text("후방") }
++                Button(onClick = { viewModel.download(inWindow, CameraChoice.BOTH); onDismiss() }) { Text("둘 다") }
+             }
+         }
+     }
+diff --git a/app/src/main/java/com/novadash/ui/player/PlaybackScreen.kt b/app/src/main/java/com/novadash/ui/player/PlaybackScreen.kt
+index 084c724..34d0a54 100644
+--- a/app/src/main/java/com/novadash/ui/player/PlaybackScreen.kt
++++ b/app/src/main/java/com/novadash/ui/player/PlaybackScreen.kt
+@@ -189,7 +189,7 @@ fun PlaybackScreen(
+             verticalAlignment = Alignment.CenterVertically,
+         ) {
+             IconButton(onClick = onBack) {
+-                Icon(Icons.Filled.Close, contentDescription = "Back to library", tint = Color.White)
++                Icon(Icons.Filled.Close, contentDescription = "목록으로 돌아가기", tint = Color.White)
+             }
+             Text(
+                 file.name,
+@@ -202,7 +202,7 @@ fun PlaybackScreen(
+             if (file.isVideo) IconButton(onClick = { markersVisible = !markersVisible }) {
+                 Icon(
+                     Icons.Filled.Bookmark,
+-                    contentDescription = "Cut markers",
++                    contentDescription = "구간 마커",
+                     tint = if (segments.isNotEmpty()) MaterialTheme.colorScheme.primary else Color.White,
+                 )
+             }
+@@ -215,7 +215,7 @@ fun PlaybackScreen(
+                 )
+             }
+             IconButton(onClick = { confirmDelete = true }) {
+-                Icon(Icons.Filled.Delete, contentDescription = "Delete recording", tint = Color.White)
++                Icon(Icons.Filled.Delete, contentDescription = "녹화 파일 삭제", tint = Color.White)
+             }
+             if (group.hasFront && group.hasRear) {
+                 Spacer(Modifier.width(4.dp))
+@@ -224,12 +224,12 @@ fun PlaybackScreen(
+                         selected = !showRear,
+                         onClick = { keepPosition = true; showRear = false },
+                         shape = SegmentedButtonDefaults.itemShape(0, 2),
+-                    ) { Text("Front") }
++                    ) { Text("전방") }
+                     SegmentedButton(
+                         selected = showRear,
+                         onClick = { keepPosition = true; showRear = true },
+                         shape = SegmentedButtonDefaults.itemShape(1, 2),
+-                    ) { Text("Rear") }
++                    ) { Text("후방") }
+                 }
+             }
+         }
+@@ -248,20 +248,20 @@ fun PlaybackScreen(
+                 onDelete = { viewModel.deleteSegment(clipKey, it) },
+                 onExport = {
+                     val uri = viewModel.exportLlc(clipKey, file.name)
+-                    lastExport = if (uri != null) "Saved ${file.name.substringBeforeLast('.')}.llc to Download/NovaDash"
+-                    else "No complete segments to export"
++                    lastExport = if (uri != null) "Download/NovaDash에 ${file.name.substringBeforeLast('.')}.llc 저장됨"
++                    else "내보낼 완료된 구간이 없습니다"
+                 },
+             )
+         }
+ 
+         if (confirmDelete) {
+             val isCamera = file.downloadUrl.startsWith("http", ignoreCase = true)
+-            val what = if (group.hasFront && group.hasRear) "front + rear" else "this file"
+-            val where = if (isCamera) "from the camera SD card" else "from this phone"
++            val what = if (group.hasFront && group.hasRear) "전방 + 후방 파일" else "이 파일"
++            val where = if (isCamera) "카메라 SD 카드에서" else "이 휴대폰에서"
+             AlertDialog(
+                 onDismissRequest = { confirmDelete = false },
+-                title = { Text("Delete recording?") },
+-                text = { Text("This removes $what $where. This can't be undone.") },
++                title = { Text("녹화 파일을 삭제할까요?") },
++                text = { Text("$where $what이(가) 영구 삭제됩니다. 이 작업은 되돌릴 수 없습니다.") },
+                 confirmButton = {
+                     TextButton(onClick = {
+                         confirmDelete = false
+@@ -269,10 +269,10 @@ fun PlaybackScreen(
+                             if (err == null) onBack()
+                             else android.widget.Toast.makeText(context, err, android.widget.Toast.LENGTH_SHORT).show()
+                         }
+-                    }) { Text("Delete") }
++                    }) { Text("삭제") }
+                 },
+                 dismissButton = {
+-                    TextButton(onClick = { confirmDelete = false }) { Text("Cancel") }
++                    TextButton(onClick = { confirmDelete = false }) { Text("취소") }
+                 },
+             )
+         }
+@@ -300,10 +300,10 @@ private fun MarkersPanel(
+         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+     ) {
+         Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+-            androidx.compose.material3.OutlinedButton(onClick = onMarkIn) { Text("Set In") }
+-            androidx.compose.material3.OutlinedButton(onClick = onMarkOut) { Text("Set Out") }
++            androidx.compose.material3.OutlinedButton(onClick = onMarkIn) { Text("시작 지점") }
++            androidx.compose.material3.OutlinedButton(onClick = onMarkOut) { Text("종료 지점") }
+             Spacer(Modifier.weight(1f))
+-            androidx.compose.material3.Button(onClick = onExport) { Text("Export .llc") }
++            androidx.compose.material3.Button(onClick = onExport) { Text(".llc 내보내기") }
+         }
+         segments.forEachIndexed { i, seg ->
+             Row(verticalAlignment = Alignment.CenterVertically) {
+@@ -316,7 +316,7 @@ private fun MarkersPanel(
+                     modifier = Modifier.weight(1f).clickable { onSeek(seg.start) },
+                 )
+                 IconButton(onClick = { onDelete(i) }) {
+-                    Icon(Icons.Filled.Close, contentDescription = "Delete segment", tint = Color.White)
++                    Icon(Icons.Filled.Close, contentDescription = "구간 삭제", tint = Color.White)
+                 }
+             }
+         }
+@@ -357,27 +357,27 @@ private fun DownloadControl(
+                         progress = { inProgress.fraction }, color = Color.White, modifier = Modifier.size(24.dp),
+                     )
+                 } else {
+-                    Icon(Icons.Filled.Close, contentDescription = "Cancel download", tint = Color.White)
++                    Icon(Icons.Filled.Close, contentDescription = "다운로드 취소", tint = Color.White)
+                 }
+             }
+-            allDone -> Icon(Icons.Filled.DownloadDone, contentDescription = "Downloaded", tint = Color.White)
++            allDone -> Icon(Icons.Filled.DownloadDone, contentDescription = "다운로드됨", tint = Color.White)
+             else -> IconButton(onClick = {
+                 if (front != null && rear != null) menuOpen = true
+                 else onDownload(listOfNotNull(front ?: rear))
+             }) {
+-                Icon(Icons.Filled.Download, contentDescription = "Download", tint = Color.White)
++                Icon(Icons.Filled.Download, contentDescription = "다운로드", tint = Color.White)
+             }
+         }
+         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+             front?.let { f ->
+-                DropdownMenuItem(text = { Text("Front") }, onClick = { onDownload(listOf(f)); menuOpen = false })
++                DropdownMenuItem(text = { Text("전방") }, onClick = { onDownload(listOf(f)); menuOpen = false })
+             }
+             rear?.let { r ->
+-                DropdownMenuItem(text = { Text("Rear") }, onClick = { onDownload(listOf(r)); menuOpen = false })
++                DropdownMenuItem(text = { Text("후방") }, onClick = { onDownload(listOf(r)); menuOpen = false })
+             }
+             if (front != null && rear != null) {
+                 DropdownMenuItem(
+-                    text = { Text("Both") },
++                    text = { Text("둘 다") },
+                     onClick = { onDownload(listOf(front, rear)); menuOpen = false },
+                 )
+             }
+diff --git a/app/src/main/java/com/novadash/ui/settings/MomentTagsSection.kt b/app/src/main/java/com/novadash/ui/settings/MomentTagsSection.kt
+index a94bf1c..65389fb 100644
+--- a/app/src/main/java/com/novadash/ui/settings/MomentTagsSection.kt
++++ b/app/src/main/java/com/novadash/ui/settings/MomentTagsSection.kt
+@@ -59,15 +59,15 @@ fun MomentTagsSection(viewModel: MomentTagsViewModel = hiltViewModel()) {
+             modifier = Modifier.padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(12.dp),
+         ) {
+-            Text("Moment tags (Android Auto)", style = MaterialTheme.typography.titleMedium)
++            Text("모먼트 태그 (Android Auto)", style = MaterialTheme.typography.titleMedium)
+             Text(
+-                "Tap a tag on the car screen to save a moment with it. The first few (as many " +
+-                    "as the car allows) are shown while driving.",
++                "차량 화면에서 태그를 눌러 해당 태그로 모먼트를 저장할 수 있습니다. 주행 중에는 " +
++                    "차량이 허용하는 개수만큼 앞부분의 태그가 표시됩니다.",
+                 style = MaterialTheme.typography.bodySmall,
+             )
+ 
+             if (tags.isEmpty()) {
+-                Text("No tags — add one below.", style = MaterialTheme.typography.bodyMedium)
++                Text("태그가 없습니다 — 아래에서 추가하세요.", style = MaterialTheme.typography.bodyMedium)
+             } else {
+                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                     tags.forEach { tag ->
+@@ -78,7 +78,7 @@ fun MomentTagsSection(viewModel: MomentTagsViewModel = hiltViewModel()) {
+                             trailingIcon = {
+                                 Icon(
+                                     Icons.Filled.Close,
+-                                    contentDescription = "Remove $tag",
++                                    contentDescription = "$tag 삭제",
+                                     modifier = Modifier.padding(start = 2.dp),
+                                 )
+                             },
+@@ -94,7 +94,7 @@ fun MomentTagsSection(viewModel: MomentTagsViewModel = hiltViewModel()) {
+                 OutlinedTextField(
+                     value = newTag,
+                     onValueChange = { newTag = it },
+-                    label = { Text("New tag") },
++                    label = { Text("새 태그") },
+                     singleLine = true,
+                     modifier = Modifier.weight(1f),
+                 )
+@@ -104,10 +104,10 @@ fun MomentTagsSection(viewModel: MomentTagsViewModel = hiltViewModel()) {
+                         newTag = ""
+                     },
+                     enabled = newTag.isNotBlank(),
+-                ) { Text("Add") }
++                ) { Text("추가") }
+             }
+ 
+-            TextButton(onClick = viewModel::reset) { Text("Reset to defaults") }
++            TextButton(onClick = viewModel::reset) { Text("기본값으로 초기화") }
+         }
+     }
+ }
+@@ -124,7 +124,7 @@ fun OfflineTagSettings() {
+     ) {
+         Card {
+             Text(
+-                "Connect to the camera to change camera settings.",
++                "카메라 설정을 변경하려면 카메라에 연결하세요.",
+                 modifier = Modifier.padding(12.dp),
+             )
+         }
+diff --git a/app/src/main/java/com/novadash/ui/settings/SettingsScreen.kt b/app/src/main/java/com/novadash/ui/settings/SettingsScreen.kt
+index 041e5fd..7cf4729 100644
+--- a/app/src/main/java/com/novadash/ui/settings/SettingsScreen.kt
++++ b/app/src/main/java/com/novadash/ui/settings/SettingsScreen.kt
+@@ -68,20 +68,20 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
+         }
+ 
+         // --- Voice / sound ---
+-        SectionCard("Sound & Voice") {
++        SectionCard("사운드 및 음성") {
+             RowSwitch(
+-                label = "Record audio on clips",
++                label = "클립에 오디오 녹음",
+                 checked = state.recording?.audio == true,
+                 onCheckedChange = viewModel::setRecordAudio,
+             )
+             Text(
+-                "The camera's voice prompts and beeps use FL_BEEP, which no single Wi-Fi " +
+-                    "command exposes. \"Mute voice & beep\" turns off every reachable lever " +
+-                    "and saves. If prompts persist, a firmware patch is the only full fix.",
++                "카메라의 음성 안내와 비프음은 단일 Wi-Fi 명령으로 제어할 수 없는 FL_BEEP을 사용합니다. " +
++                    "\"음성 및 비프음 끄기\"를 누르면 제어 가능한 모든 음량 설정을 끄고 저장합니다. " +
++                    "이후에도 안내음이 나오면 펌웨어 패치만이 완전한 해결책입니다.",
+                 style = MaterialTheme.typography.bodySmall,
+             )
+             Button(onClick = viewModel::muteVoice, modifier = Modifier.fillMaxWidth()) {
+-                Text("Mute voice & beep")
++                Text("음성 및 비프음 끄기")
+             }
+         }
+ 
+@@ -93,7 +93,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
+         )
+ 
+         // --- Persistence & storage ---
+-        SectionCard("Storage") {
++        SectionCard("저장공간") {
+             Row(
+                 modifier = Modifier.fillMaxWidth(),
+                 horizontalArrangement = Arrangement.SpaceBetween,
+@@ -101,47 +101,47 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
+             ) {
+                 Column {
+                     Text(
+-                        state.recordSeconds?.let { "~${formatDuration(it)} of recording left" }
+-                            ?: "Recording time left: …",
++                        state.recordSeconds?.let { "남은 녹화 가능 시간: 약 ${formatDuration(it)}" }
++                            ?: "남은 녹화 가능 시간: …",
+                         style = MaterialTheme.typography.bodyMedium,
+                     )
+                     Text(
+-                        "SD card free: " + (state.freeBytes?.let { formatBytes(it) } ?: "…"),
++                        "SD 카드 여유 공간: " + (state.freeBytes?.let { formatBytes(it) } ?: "…"),
+                         style = MaterialTheme.typography.bodySmall,
+                         color = MaterialTheme.colorScheme.outline,
+                     )
+                 }
+-                OutlinedButton(onClick = viewModel::loadStorage) { Text("Refresh") }
++                OutlinedButton(onClick = viewModel::loadStorage) { Text("새로고침") }
+             }
+             OutlinedButton(onClick = viewModel::saveSettings, modifier = Modifier.fillMaxWidth()) {
+-                Text("Save settings to camera")
++                Text("카메라에 설정 저장")
+             }
+             if (!showFormatConfirm) {
+                 OutlinedButton(
+                     onClick = { showFormatConfirm = true },
+                     modifier = Modifier.fillMaxWidth(),
+-                ) { Text("Format SD card…") }
++                ) { Text("SD 카드 포맷…") }
+             } else {
+-                Text("This erases everything on the SD card.", color = MaterialTheme.colorScheme.error)
++                Text("SD 카드의 모든 데이터가 영구 삭제됩니다.", color = MaterialTheme.colorScheme.error)
+                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                     Button(onClick = {
+                         showFormatConfirm = false
+                         viewModel.formatSd()
+-                    }) { Text("Erase") }
+-                    OutlinedButton(onClick = { showFormatConfirm = false }) { Text("Cancel") }
++                    }) { Text("삭제") }
++                    OutlinedButton(onClick = { showFormatConfirm = false }) { Text("취소") }
+                 }
+             }
+         }
+ 
+         // --- Advanced / experimental ---
+-        SectionCard("Advanced (experimental)") {
++        SectionCard("고급 (실험적 기능)") {
+             Text(
+-                "Undocumented commands found in the firmware dispatch table. Effects are " +
+-                    "unverified — try at your own risk while watching the camera.",
++                "펌웨어 디스패치 테이블에서 발견된 비공개 명령어입니다. 동작이 검증되지 않았으므로 " +
++                    "카메라 상태를 확인하면서 주의해서 실행하세요.",
+                 style = MaterialTheme.typography.bodySmall,
+             )
+             OutlinedButton(onClick = { showAdvanced = !showAdvanced }) {
+-                Text(if (showAdvanced) "Hide" else "Show probes")
++                Text(if (showAdvanced) "숨기기" else "명령어 탐색기 표시")
+             }
+             if (showAdvanced) {
+                 CustomCommandInput(onSend = viewModel::sendCustom)
+@@ -153,7 +153,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
+                         verticalAlignment = Alignment.CenterVertically,
+                     ) {
+                         Text("cmd $cmd (par=0)")
+-                        OutlinedButton(onClick = { viewModel.probe(cmd) }) { Text("Run") }
++                        OutlinedButton(onClick = { viewModel.probe(cmd) }) { Text("실행") }
+                     }
+                 }
+                 if (state.probes.isNotEmpty()) {
+@@ -185,39 +185,39 @@ private fun RecordingCard(
+     onDatetime: (Boolean) -> Unit,
+     onFrequency: (Int) -> Unit,
+ ) {
+-    SectionCard("Recording") {
++    SectionCard("녹화 설정") {
+         ChipRow(
+-            title = "Resolution",
++            title = "해상도",
+             options = rec.resolutions.map { it.index to it.label },
+             selected = rec.currentResolution,
+             onSelect = onResolution,
+         )
+         RowSwitch(label = "WDR / HDR", checked = rec.hdr, onCheckedChange = onHdr)
+         ChipRow(
+-            title = "Loop recording",
++            title = "루프 녹화",
+             options = RecordingSettings.LOOP_INTERVALS,
+             selected = rec.loop,
+             onSelect = onLoop,
+         )
+         ChipRow(
+-            title = "G-sensor sensitivity",
++            title = "G-센서 감도",
+             options = RecordingSettings.GSENSOR_LEVELS,
+             selected = rec.gsensor,
+             onSelect = onGsensor,
+         )
+         ChipRow(
+-            title = "Volume (voice/beep)",
++            title = "음량 (음성/비프음)",
+             options = RecordingSettings.VOLUME_LEVELS,
+             selected = rec.volume,
+             onSelect = onVolume,
+         )
+         ChipRow(
+-            title = "Light frequency",
++            title = "전원 주파수",
+             options = RecordingSettings.FREQUENCIES,
+             selected = rec.frequency,
+             onSelect = onFrequency,
+         )
+-        RowSwitch(label = "Date/time stamp", checked = rec.datetime, onCheckedChange = onDatetime)
++        RowSwitch(label = "날짜/시간 표시", checked = rec.datetime, onCheckedChange = onDatetime)
+     }
+ }
+ 
+@@ -248,7 +248,7 @@ private fun CustomCommandInput(onSend: (Int, Int?, String?) -> Unit) {
+     var cmd by remember { mutableStateOf("") }
+     var par by remember { mutableStateOf("") }
+     var str by remember { mutableStateOf("") }
+-    Text("Custom command", style = MaterialTheme.typography.bodyMedium)
++    Text("사용자 지정 명령", style = MaterialTheme.typography.bodyMedium)
+     Row(
+         modifier = Modifier.fillMaxWidth(),
+         horizontalArrangement = Arrangement.spacedBy(8.dp),
+@@ -271,7 +271,7 @@ private fun CustomCommandInput(onSend: (Int, Int?, String?) -> Unit) {
+     OutlinedTextField(
+         value = str,
+         onValueChange = { str = it },
+-        label = { Text("str (optional)") },
++        label = { Text("str (선택 사항)") },
+         singleLine = true,
+         modifier = Modifier.fillMaxWidth(),
+     )
+@@ -281,7 +281,7 @@ private fun CustomCommandInput(onSend: (Int, Int?, String?) -> Unit) {
+         },
+         enabled = cmd.isNotBlank(),
+         modifier = Modifier.fillMaxWidth(),
+-    ) { Text("Send command") }
++    ) { Text("명령 전송") }
+ }
+ 
+ /** Bytes → a short human size (decimal, matching SD-card labelling): "83.6 GB", "512 MB". */
+@@ -294,7 +294,7 @@ private fun formatBytes(bytes: Long): String {
+ private fun formatDuration(seconds: Long): String {
+     val h = seconds / 3600
+     val m = (seconds % 3600) / 60
+-    return if (h > 0) "${h}h ${m}m" else "${m}m"
++    return if (h > 0) "${h}시간 ${m}분" else "${m}분"
+ }
+ 
+ @Composable
+@@ -336,12 +336,12 @@ private fun WifiCard(ssid: String, password: String, onApply: (String, String) -
+         OutlinedTextField(
+             value = pwField,
+             onValueChange = { pwField = it },
+-            label = { Text("Password") },
++            label = { Text("비밀번호") },
+             modifier = Modifier.fillMaxWidth(),
+         )
+         Button(
+             onClick = { onApply(ssidField, pwField) },
+             modifier = Modifier.fillMaxWidth(),
+-        ) { Text("Apply & save") }
++        ) { Text("적용 및 저장") }
+     }
+ }
+diff --git a/app/src/main/java/com/novadash/ui/settings/SettingsViewModel.kt b/app/src/main/java/com/novadash/ui/settings/SettingsViewModel.kt
+index bf7546e..9957104 100644
+--- a/app/src/main/java/com/novadash/ui/settings/SettingsViewModel.kt
++++ b/app/src/main/java/com/novadash/ui/settings/SettingsViewModel.kt
+@@ -78,15 +78,15 @@ class SettingsViewModel @Inject constructor(
+     fun setDatetime(on: Boolean) = act { repository.setDatetime(on) }
+     fun setFrequency(value: Int) = act { repository.setFrequency(value) }
+ 
+-    fun muteVoice() = act(successMessage = "Voice/beep muted") { repository.muteVoice() }
++    fun muteVoice() = act(successMessage = "음성 및 비프음이 음소거되었습니다") { repository.muteVoice() }
+ 
+-    fun saveSettings() = act(successMessage = "Settings saved to camera") { repository.save() }
++    fun saveSettings() = act(successMessage = "카메라에 설정이 저장되었습니다") { repository.save() }
+ 
+-    fun setWifi(ssid: String, password: String) = act(successMessage = "Wi-Fi updated — reconnect") {
++    fun setWifi(ssid: String, password: String) = act(successMessage = "Wi-Fi 설정이 변경되었습니다 — 다시 연결하세요") {
+         repository.setSsid(ssid) ?: repository.setPassword(password) ?: repository.save()
+     }
+ 
+-    fun formatSd() = act(successMessage = "SD card formatted") { repository.formatSd() }
++    fun formatSd() = act(successMessage = "SD 카드가 포맷되었습니다") { repository.formatSd() }
+ 
+     fun probe(cmd: Int) {
+         viewModelScope.launch {
+diff --git a/app/src/test/java/com/novadash/net/NovaClientTest.kt b/app/src/test/java/com/novadash/net/NovaClientTest.kt
+index f894781..fb6bb95 100644
+--- a/app/src/test/java/com/novadash/net/NovaClientTest.kt
++++ b/app/src/test/java/com/novadash/net/NovaClientTest.kt
+@@ -76,7 +76,7 @@ class NovaClientTest {
+         val result = client.command(NovaCommands.MOVIE_RECORD, par = 1)
+         assertTrue(result is NovaResult.Err)
+         assertEquals(NovaStatus.STORAGE_FULL, (result as NovaResult.Err).status)
+-        assertEquals("Storage full", result.message)
++        assertEquals("저장공간 부족", result.message)
+     }
+ 
+     @Test
