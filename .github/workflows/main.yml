@@ -1,17 +1,32 @@
-name: Build APK
+name: Build Korean APK
 on: [push]
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # 1. 파이썬 환경 및 한국어 자동 번역 실행
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Auto Translate English to Korean
+        run: |
+          pip install deep-translator
+          python python .github/workflows/scripts/translate.py
+
+
+      # 2. Java 세팅 및 APK 빌드
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
       - run: chmod +x gradlew
       - run: ./gradlew assembleDebug
+
+      # 3. 한국어 번역 완료된 APK 파일 생성
       - uses: actions/upload-artifact@v4
         with:
-          name: NovaDash-debug
+          name: NovaDash-Korean-debug
           path: app/build/outputs/apk/debug/app-debug.apk
